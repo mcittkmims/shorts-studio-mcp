@@ -35,6 +35,7 @@ struct YearBadge: Decodable {
     let start: Double
     let end: Double
     let accentColor: String?
+    let boxed: Bool?
 }
 
 struct Scoreboard: Decodable {
@@ -46,6 +47,7 @@ struct Scoreboard: Decodable {
     let rightColor: String?
     let start: Double
     let end: Double
+    let boxed: Bool?
 }
 
 struct StatCard: Decodable {
@@ -303,82 +305,110 @@ func renderFrame(manifest: Manifest, key: StateKey, outPath: String) throws {
     ctx.setAllowsAntialiasing(true)
     ctx.clear(CGRect(x: 0, y: 0, width: wf, height: hf))
 
-    // 1. Year / Era Badge (top-left inside safe zone, below top 13%)
+    // 1. Year / Era Stamp (clean outlined typography by default; optional dark pill if boxed=true)
     if key.yearIdx >= 0, let badges = manifest.yearBadges, key.yearIdx < badges.count {
         let b = badges[key.yearIdx]
-        let font = boldFont(size: wf * 0.036)
+        let font = boldFont(size: wf * 0.044)
         let label = b.text.uppercased()
-        let attrs: [NSAttributedString.Key: Any] = [.font: font]
-        let sz = (label as NSString).size(withAttributes: attrs)
-        let padX: CGFloat = wf * 0.032
-        let padY: CGFloat = wf * 0.016
-        let pillW = sz.width + padX * 2
-        let pillH = sz.height + padY * 2
-        let pillX = wf * 0.055
-        let pillY = hf * 0.135
         let accent = parseHexColor(b.accentColor, fallback: parseHexColor("#FACC15", fallback: .yellow))
-        drawRoundedRect(
-            ctx: ctx,
-            rect: CGRect(x: pillX, y: pillY, width: pillW, height: pillH),
-            radius: pillH / 2.0,
-            fill: NSColor(srgbRed: 0.05, green: 0.06, blue: 0.09, alpha: 0.80),
-            stroke: accent,
-            lineWidth: 4.0
-        )
-        let textRect = NSRect(x: pillX, y: pillY + (pillH - sz.height) / 2.0 - 1, width: pillW, height: sz.height + 4)
-        let para = NSMutableParagraphStyle()
-        para.alignment = .center
-        (label as NSString).draw(in: textRect, withAttributes: [
-            .font: font,
-            .foregroundColor: NSColor.white,
-            .paragraphStyle: para
-        ])
+        if b.boxed == true {
+            let sz = (label as NSString).size(withAttributes: [.font: font])
+            let padX: CGFloat = wf * 0.032
+            let padY: CGFloat = wf * 0.016
+            let pillW = sz.width + padX * 2
+            let pillH = sz.height + padY * 2
+            let pillX = wf * 0.055
+            let pillY = hf * 0.135
+            drawRoundedRect(
+                ctx: ctx,
+                rect: CGRect(x: pillX, y: pillY, width: pillW, height: pillH),
+                radius: pillH / 2.0,
+                fill: NSColor(srgbRed: 0.05, green: 0.06, blue: 0.09, alpha: 0.80),
+                stroke: accent,
+                lineWidth: 4.0
+            )
+            let para = NSMutableParagraphStyle()
+            para.alignment = .center
+            (label as NSString).draw(
+                in: NSRect(x: pillX, y: pillY + (pillH - sz.height) / 2.0 - 1, width: pillW, height: sz.height + 4),
+                withAttributes: [.font: font, .foregroundColor: NSColor.white, .paragraphStyle: para]
+            )
+        } else {
+            drawOutlinedText(
+                label,
+                font: font,
+                fillColor: accent,
+                strokeColor: .black,
+                strokeWidth: 11.0,
+                centerX: wf / 2.0,
+                centerY: hf * 0.135,
+                maxWidth: wf * 0.80
+            )
+        }
     }
 
-    // 2. Scoreboard (top-center safe zone)
+    // 2. Scoreboard (clean borderless outlined counter by default; optional dark bar if boxed=true)
     if key.scoreIdx >= 0, let scores = manifest.scoreboards, key.scoreIdx < scores.count {
         let sc = scores[key.scoreIdx]
-        let barW = wf * 0.84
-        let barH = hf * 0.056
-        let barX = (wf - barW) / 2.0
-        let barY = (key.yearIdx >= 0) ? hf * 0.195 : hf * 0.145
         let leftColor = parseHexColor(sc.leftColor, fallback: parseHexColor("#38BDF8", fallback: .cyan))
         let rightColor = parseHexColor(sc.rightColor, fallback: parseHexColor("#F87171", fallback: .red))
 
-        drawRoundedRect(
-            ctx: ctx,
-            rect: CGRect(x: barX, y: barY, width: barW, height: barH),
-            radius: 20,
-            fill: NSColor(srgbRed: 0.05, green: 0.06, blue: 0.09, alpha: 0.84),
-            stroke: NSColor(srgbRed: 1, green: 1, blue: 1, alpha: 0.25),
-            lineWidth: 3
-        )
-        drawRoundedRect(ctx: ctx, rect: CGRect(x: barX + 10, y: barY + 12, width: 12, height: barH - 24), radius: 6, fill: leftColor)
-        drawRoundedRect(ctx: ctx, rect: CGRect(x: barX + barW - 22, y: barY + 12, width: 12, height: barH - 24), radius: 6, fill: rightColor)
+        if sc.boxed == true {
+            let barW = wf * 0.84
+            let barH = hf * 0.056
+            let barX = (wf - barW) / 2.0
+            let barY = (key.yearIdx >= 0) ? hf * 0.195 : hf * 0.145
+            drawRoundedRect(
+                ctx: ctx,
+                rect: CGRect(x: barX, y: barY, width: barW, height: barH),
+                radius: 20,
+                fill: NSColor(srgbRed: 0.05, green: 0.06, blue: 0.09, alpha: 0.84),
+                stroke: NSColor(srgbRed: 1, green: 1, blue: 1, alpha: 0.25),
+                lineWidth: 3
+            )
+            drawRoundedRect(ctx: ctx, rect: CGRect(x: barX + 10, y: barY + 12, width: 12, height: barH - 24), radius: 6, fill: leftColor)
+            drawRoundedRect(ctx: ctx, rect: CGRect(x: barX + barW - 22, y: barY + 12, width: 12, height: barH - 24), radius: 6, fill: rightColor)
+            let lblFont = semiBoldFont(size: wf * 0.025)
+            let valFont = boldFont(size: wf * 0.040)
+            let leftPara = NSMutableParagraphStyle(); leftPara.alignment = .left
+            let rightPara = NSMutableParagraphStyle(); rightPara.alignment = .right
+            let leftAttr = NSMutableAttributedString(string: "\(sc.leftLabel.uppercased())  ", attributes: [.font: lblFont, .foregroundColor: leftColor, .paragraphStyle: leftPara])
+            leftAttr.append(NSAttributedString(string: sc.leftValue, attributes: [.font: valFont, .foregroundColor: NSColor.white, .paragraphStyle: leftPara]))
+            let lSize = leftAttr.size()
+            leftAttr.draw(in: NSRect(x: barX + 34, y: barY + (barH - lSize.height) / 2.0, width: barW / 2.0 - 48, height: lSize.height + 4))
+            let rightAttr = NSMutableAttributedString(string: sc.rightValue, attributes: [.font: valFont, .foregroundColor: NSColor.white, .paragraphStyle: rightPara])
+            rightAttr.append(NSAttributedString(string: "  \(sc.rightLabel.uppercased())", attributes: [.font: lblFont, .foregroundColor: rightColor, .paragraphStyle: rightPara]))
+            let rSize = rightAttr.size()
+            rightAttr.draw(in: NSRect(x: wf / 2.0 + 14, y: barY + (barH - rSize.height) / 2.0, width: barW / 2.0 - 48, height: rSize.height + 4))
+        } else {
+            let yPos = (key.yearIdx >= 0) ? hf * 0.176 : hf * 0.140
+            let lblFont = boldFont(size: wf * 0.032)
+            let valFont = boldFont(size: wf * 0.042)
+            let para = NSMutableParagraphStyle(); para.alignment = .center
+            let shadow = NSShadow()
+            shadow.shadowColor = NSColor(srgbRed: 0, green: 0, blue: 0, alpha: 0.85)
+            shadow.shadowOffset = NSSize(width: 0, height: -4)
+            shadow.shadowBlurRadius = 8
 
-        ctx.saveGState()
-        ctx.setFillColor(NSColor(srgbRed: 1, green: 1, blue: 1, alpha: 0.28).cgColor)
-        ctx.fill(CGRect(x: wf / 2.0 - 1.5, y: barY + 16, width: 3, height: barH - 32))
-        ctx.restoreGState()
-
-        let lblFont = semiBoldFont(size: wf * 0.025)
-        let valFont = boldFont(size: wf * 0.040)
-
-        let leftPara = NSMutableParagraphStyle()
-        leftPara.alignment = .left
-        let rightPara = NSMutableParagraphStyle()
-        rightPara.alignment = .right
-
-        let leftText = "\(sc.leftLabel.uppercased())  "
-        let leftAttr = NSMutableAttributedString(string: leftText, attributes: [.font: lblFont, .foregroundColor: leftColor, .paragraphStyle: leftPara])
-        leftAttr.append(NSAttributedString(string: sc.leftValue, attributes: [.font: valFont, .foregroundColor: NSColor.white, .paragraphStyle: leftPara]))
-        let lSize = leftAttr.size()
-        leftAttr.draw(in: NSRect(x: barX + 34, y: barY + (barH - lSize.height) / 2.0, width: barW / 2.0 - 48, height: lSize.height + 4))
-
-        let rightAttr = NSMutableAttributedString(string: sc.rightValue, attributes: [.font: valFont, .foregroundColor: NSColor.white, .paragraphStyle: rightPara])
-        rightAttr.append(NSAttributedString(string: "  \(sc.rightLabel.uppercased())", attributes: [.font: lblFont, .foregroundColor: rightColor, .paragraphStyle: rightPara]))
-        let rSize = rightAttr.size()
-        rightAttr.draw(in: NSRect(x: wf / 2.0 + 14, y: barY + (barH - rSize.height) / 2.0, width: barW / 2.0 - 48, height: rSize.height + 4))
+            let strokeStr = NSMutableAttributedString()
+            let fillStr = NSMutableAttributedString()
+            let parts: [(String, NSFont, NSColor)] = [
+                ("\(sc.leftLabel.uppercased()) ", lblFont, leftColor),
+                ("\(sc.leftValue)", valFont, .white),
+                ("   •   ", lblFont, NSColor(srgbRed: 1, green: 1, blue: 1, alpha: 0.65)),
+                ("\(sc.rightLabel.uppercased()) ", lblFont, rightColor),
+                ("\(sc.rightValue)", valFont, .white)
+            ]
+            for (txt, f, col) in parts {
+                strokeStr.append(NSAttributedString(string: txt, attributes: [.font: f, .paragraphStyle: para, .strokeColor: NSColor.black, .strokeWidth: 11.0, .shadow: shadow]))
+                fillStr.append(NSAttributedString(string: txt, attributes: [.font: f, .paragraphStyle: para, .foregroundColor: col]))
+            }
+            let maxW = wf * 0.90
+            let measured = fillStr.boundingRect(with: NSSize(width: maxW, height: 200), options: [.usesLineFragmentOrigin, .usesFontLeading])
+            let rect = NSRect(x: (wf - maxW) / 2.0, y: yPos - measured.height / 2.0, width: maxW, height: measured.height + 16)
+            strokeStr.draw(with: rect, options: [.usesLineFragmentOrigin, .usesFontLeading])
+            fillStr.draw(with: rect, options: [.usesLineFragmentOrigin, .usesFontLeading])
+        }
     }
 
     // 3. Hook Headline Banner (upper-middle safe zone)

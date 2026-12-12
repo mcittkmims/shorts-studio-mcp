@@ -488,6 +488,7 @@ export async function editVideo(args: Record<string, unknown>) {
           start: Number(b.start ?? 0),
           end: Number(b.end ?? totalDur),
           accentColor: b.accent_color ? String(b.accent_color) : "#FACC15",
+          boxed: b.boxed === true,
         })),
         scoreboards: scoreboards.map((s) => ({
           leftLabel: String(s.left_label ?? "A"),
@@ -498,6 +499,7 @@ export async function editVideo(args: Record<string, unknown>) {
           rightColor: s.right_color ? String(s.right_color) : "#F87171",
           start: Number(s.start ?? 0),
           end: Number(s.end ?? totalDur),
+          boxed: s.boxed === true,
         })),
         cards: cards.map((c) => ({
           title: String(c.title ?? ""),
@@ -562,16 +564,18 @@ export async function editVideo(args: Record<string, unknown>) {
 
     const finalProbe = await probeMedia(outFile);
 
-    upsertHistory(
-      { file: outFile },
-      {
-        title: String(args.title ?? hooks[0]?.text ?? slug),
-        file: outFile,
-        duration_sec: finalProbe.duration_sec,
-        hook_text: hooks[0]?.text ? String(hooks[0].text) : undefined,
-        script: typeof args.script === "string" ? args.script : undefined,
-      },
-    );
+    try {
+      upsertHistory(
+        { file: outFile },
+        {
+          title: String(args.title ?? hooks[0]?.text ?? slug),
+          file: outFile,
+          duration_sec: finalProbe.duration_sec,
+          hook_text: hooks[0]?.text ? String(hooks[0].text) : undefined,
+          script: typeof args.script === "string" ? args.script : undefined,
+        },
+      );
+    } catch { /* non-fatal when config dir is read-only */ }
 
     return {
       ...finalProbe,
