@@ -1,0 +1,23 @@
+{
+  "name": "shorts-studio-mcp",
+  "version": "0.1.0",
+  "description": "MCP server & CLI for automated 9:16 YouTube Shorts & TikTok production: ElevenLabs timestamped narration/SFX, FFmpeg + CoreGraphics editing, uploading, and retention analytics",
+  "type": "module",
+  "license": "MIT",
+  "bin": {
+    "shorts-studio-mcp": "dist/index.js",
+    "shorts-studio": "dist/cli.js"
+  },
+  "scripts": {
+    "build": "tsc -p .",
+    "start": "node dist/index.js",
+    "test": "node scripts/test.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.12.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.6.0"
+  }
+}

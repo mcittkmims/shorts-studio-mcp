@@ -1,0 +1,15 @@
+# Build outputs
+dist/
+node_modules/
+native/studio-overlay
+
+# Secrets & local state
+.env
+.env.local
+tokens.json
+
+# Runtime media outputs
+out/
+
+# OS & editor files
+.DS_Store
