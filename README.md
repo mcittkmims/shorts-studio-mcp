@@ -5,7 +5,7 @@
 **End-to-end 9:16 YouTube Shorts & TikTok production, uploading, and retention analytics over MCP & CLI.**
 
 [![Platform: macOS](https://img.shields.io/badge/macOS-CoreGraphics_%2B_FFmpeg-000000?logo=apple&logoColor=white)](#requirements)
-[![MCP Tools: 18](https://img.shields.io/badge/MCP_Tools-18-6366f1)](#tool-reference)
+[![MCP Tools: 20](https://img.shields.io/badge/MCP_Tools-20-6366f1)](#tool-reference)
 [![Stack](https://img.shields.io/badge/TypeScript_%C2%B7_Swift_%C2%B7_FFmpeg-334155)](#architecture)
 [![License: MIT](https://img.shields.io/badge/License-MIT-0ea5e9)](LICENSE)
 
@@ -21,8 +21,9 @@ Designed to pair seamlessly with capture MCP servers (such as [worldbox-mcp](htt
 
 | Domain | Tools | Capabilities |
 |---|---|---|
-| **ElevenLabs Audio** | `elevenlabs_voices`, `elevenlabs_usage`, `elevenlabs_generate`, `elevenlabs_sfx` | Browse voices, check quota, generate narration via `/with-timestamps` (returns MP3 + word-level `.alignment.json`), and generate custom SFX via `/sound-generation` |
-| **9:16 Video Editing & QA** | `video_probe`, `video_edit`, `video_inspect_frames` | Multi-clip trim & concat, speed ramps, Nearest-Neighbor pixel-art zoom & smooth punch-ins, impact camera shake, auto-ducked background music (`sidechaincompress`), timed SFX, `-14 LUFS` loudness normalization, native CoreGraphics karaoke captions / hook banners / year pills / scoreboards / stat cards, and inline QA contact sheets |
+| **ElevenLabs Audio** | `elevenlabs_voices`, `elevenlabs_usage`, `elevenlabs_generate`, `elevenlabs_sfx` | Browse voices, check quota, generate narration via `/with-timestamps` (returns MP3 + word-level `.alignment.json`), and optionally generate custom SFX |
+| **Real CC0 SFX Library** | `sfx_search`, `sfx_download` | Search and download real human-recorded CC0 Public Domain sound effects & music beds (Lots of Sounds zero-key API by default, Freesound API v2 when `FREESOUND_API_KEY` is set, or cached `out/sfx_lib/`) |
+| **9:16 Video Editing & QA** | `video_probe`, `video_edit`, `video_inspect_frames` | Multi-clip trim & concat, speed ramps, Nearest-Neighbor pixel-art zoom & smooth punch-ins, impact camera shake, broadcast per-track audio mastering (time-invariant vocal leveling, peak-normalized SFX, sidechain-ducked music, transparent master limiter), clean borderless CoreGraphics captions / hooks / year badges / scoreboards, and inline QA contact sheets |
 | **YouTube Shorts & Retention** | `youtube_auth`, `youtube_upload_short`, `youtube_list_videos`, `youtube_analytics` | Loopback OAuth 2.0 + PKCE with auto-refresh, resumable Short uploads (`private` default), channel video listings, and second-by-second `audienceWatchRatio` retention curve diagnostics (3s hook hold, engaged-view ratio, steepest drop-off second, rewatch spikes, verdict) |
 | **TikTok Posting & Stats** | `tiktok_auth`, `tiktok_creator_info`, `tiktok_upload`, `tiktok_analytics`, `tiktok_log_retention` | TikTok OAuth v2 + PKCE, chunked `FILE_UPLOAD` to **Draft Inbox** (works pre-audit) or **Direct Post**, Display API view/like/comment/share metrics, and TikTok Studio retention logging |
 | **Studio Control** | `studio_status`, `studio_review` | Verify binaries, keys, and OAuth tokens; review cross-platform YouTube Shorts + TikTok performance and retention verdicts side by side |
@@ -32,7 +33,8 @@ Designed to pair seamlessly with capture MCP servers (such as [worldbox-mcp](htt
 ```mermaid
 flowchart LR
     AI["AI Client or CLI"] <-->|"MCP (stdio) or scripts/studio.mjs"| Server["Shorts Studio Server<br/>src/ (TypeScript)"]
-    Server -->|"REST + Timestamps"| EL["ElevenLabs API<br/>Narration + SFX"]
+    Server -->|"REST + Timestamps"| EL["ElevenLabs API<br/>Narration"]
+    Server -->|"CC0 Search & Download"| SFX["Real CC0 SFX<br/>Lots of Sounds / Freesound"]
     Server -->|"CoreGraphics PNGs"| OV["native/studio-overlay<br/>(Swift)"]
     Server -->|"Single-Pass Render"| FF["FFmpeg / FFprobe<br/>1080x1920 H.264 + AAC"]
     Server -->|"OAuth2 + Resumable + Analytics v2"| YT["YouTube Shorts &<br/>Analytics API"]

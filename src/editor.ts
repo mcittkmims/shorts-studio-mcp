@@ -57,6 +57,46 @@ function parseFrameRate(raw?: string): number {
   return Number((n / d).toFixed(3));
 }
 
+function clamp(n: number, min: number, max: number): number {
+  return Math.max(min, Math.min(max, n));
+}
+
+async function measureAudioLevels(
+  filePath: string,
+  includeLufs: boolean,
+): Promise<{ meanDb: number | null; maxDb: number | null; lufs: number | null }> {
+  const af = includeLufs
+    ? "volumedetect,loudnorm=I=-15:TP=-1.5:LRA=7:print_format=json"
+    : "volumedetect";
+  try {
+    const { stderr } = await runCmd(ffmpegBin(), [
+      "-hide_banner",
+      "-i",
+      filePath,
+      "-af",
+      af,
+      "-f",
+      "null",
+      "-",
+    ]);
+    const meanMatch = stderr.match(/mean_volume:\s*(-?\d+(?:\.\d+)?)\s*dB/);
+    const maxMatch = stderr.match(/max_volume:\s*(-?\d+(?:\.\d+)?)\s*dB/);
+    const lufsMatch = stderr.match(/"input_i"\s*:\s*"(-?\d+(?:\.\d+)?)"/);
+    const parseFinite = (m: RegExpMatchArray | null) => {
+      if (!m) return null;
+      const v = Number(m[1]);
+      return Number.isFinite(v) && v > -90 && v < 20 ? v : null;
+    };
+    return {
+      meanDb: parseFinite(meanMatch),
+      maxDb: parseFinite(maxMatch),
+      lufs: parseFinite(lufsMatch),
+    };
+  } catch {
+    return { meanDb: null, maxDb: null, lufs: null };
+  }
+}
+
 export async function probeMedia(filePath: string): Promise<MediaProbe> {
   const resolved = resolveFilePath(filePath);
   if (!fs.existsSync(resolved)) throw new Error(`Media file not found: ${resolved}`);
@@ -338,8 +378,20 @@ export async function editVideo(args: Record<string, unknown>) {
     const voVol = Number(voSpec.volume ?? 1.0);
     const voOffsetMs = Math.max(0, Math.round(Number(voSpec.offset ?? 0) * 1000));
     const voSteps = ["aformat=sample_rates=48000:channel_layouts=stereo"];
+    // Static time-invariant vocal leveling BEFORE mixing (zero slow AGC drift, zero SFX gain-pumping!)
+    if (normalizeAudio) {
+      const stats = await measureAudioLevels(voFile, true);
+      const refDb = stats.lufs ?? stats.meanDb;
+      voSteps.push("highpass=f=75");
+      if (refDb !== null) {
+        const gainDb = clamp(-14.5 - refDb, -18, 18);
+        voSteps.push(`volume=${gainDb.toFixed(2)}dB`);
+      }
+      voSteps.push("acompressor=threshold=-14dB:ratio=2.5:attack=5:release=90:makeup=1dB");
+      voSteps.push("alimiter=limit=0.85:attack=3:release=40:level=false");
+    }
     if (voOffsetMs > 0) voSteps.push(`adelay=${voOffsetMs}|${voOffsetMs}`);
-    voSteps.push(`volume=${voVol.toFixed(3)}`);
+    if (Math.abs(voVol - 1.0) > 0.001) voSteps.push(`volume=${voVol.toFixed(3)}`);
 
     if (args.music) {
       filters.push(`[${voIdx}:a]${voSteps.join(",")},asplit=2[vo_mix][vo_sc]`);
@@ -370,15 +422,24 @@ export async function editVideo(args: Record<string, unknown>) {
     ffInputs.push("-stream_loop", "-1", "-i", mFile);
 
     const mStart = Math.max(0, Number(musicSpec.start ?? 0));
-    const mVol = Number(musicSpec.volume ?? 0.18);
+    const mVol = Number(musicSpec.volume ?? 0.16);
     const mFadeIn = Math.max(0, Number(musicSpec.fade_in ?? 0.4));
     const mFadeOut = Math.max(0, Number(musicSpec.fade_out ?? 0.8));
     const mSteps = [
       `atrim=start=${mStart.toFixed(3)}:duration=${totalDur.toFixed(4)}`,
       "asetpts=PTS-STARTPTS",
       "aformat=sample_rates=48000:channel_layouts=stereo",
-      `volume=${mVol.toFixed(3)}`,
     ];
+    if (normalizeAudio) {
+      const mStats = await measureAudioLevels(mFile, true);
+      const refDb = mStats.lufs ?? mStats.meanDb;
+      if (refDb !== null) {
+        // Normalize raw track to standard -16 LUFS reference BEFORE applying intuitive mVol (e.g. 0.18 -> ~-31 LUFS)
+        const gainDb = clamp(-16.0 - refDb, -20, 20);
+        mSteps.push(`volume=${gainDb.toFixed(2)}dB`);
+      }
+    }
+    mSteps.push(`volume=${mVol.toFixed(3)}`);
     if (mFadeIn > 0) mSteps.push(`afade=t=in:st=0:d=${mFadeIn.toFixed(3)}`);
     if (mFadeOut > 0 && totalDur > mFadeOut) {
       mSteps.push(`afade=t=out:st=${(totalDur - mFadeOut).toFixed(3)}:d=${mFadeOut.toFixed(3)}`);
@@ -386,14 +447,14 @@ export async function editVideo(args: Record<string, unknown>) {
 
     if (hasVo && musicSpec.duck !== false) {
       filters.push(`[${mIdx}:a]${mSteps.join(",")}[music_pre]`);
-      filters.push(`[music_pre][vo_sc]sidechaincompress=threshold=0.025:ratio=4.5:attack=40:release=280[music_mix]`);
+      filters.push(`[music_pre][vo_sc]sidechaincompress=threshold=0.02:ratio=5:attack=30:release=260[music_mix]`);
     } else {
       filters.push(`[${mIdx}:a]${mSteps.join(",")}[music_mix]`);
     }
     audioMixLabels.push("[music_mix]");
   }
 
-  const sfxList = (args.sfx as Array<{ file: string; at: number; volume?: number }> | undefined) ?? [];
+  const sfxList = (args.sfx as Array<{ file: string; at: number; volume?: number; max_duration?: number }> | undefined) ?? [];
   for (let i = 0; i < sfxList.length; i++) {
     const s = sfxList[i];
     const sFile = resolveFilePath(s.file);
@@ -401,20 +462,34 @@ export async function editVideo(args: Record<string, unknown>) {
     const sIdx = nextInputIdx++;
     ffInputs.push("-i", sFile);
     const ms = Math.max(0, Math.round(Number(s.at ?? 0) * 1000));
-    const vol = Number(s.volume ?? 0.85);
-    filters.push(
-      `[${sIdx}:a]aformat=sample_rates=48000:channel_layouts=stereo,adelay=${ms}|${ms},volume=${vol.toFixed(3)}[sfx${i}]`,
-    );
+    const vol = Number(s.volume ?? 0.65);
+    const sSteps = ["aformat=sample_rates=48000:channel_layouts=stereo"];
+    if (s.max_duration && s.max_duration > 0) {
+      sSteps.push(`atrim=0:${Number(s.max_duration).toFixed(3)}`, "asetpts=PTS-STARTPTS");
+      sSteps.push(`afade=t=out:st=${Math.max(0, Number(s.max_duration) - 0.15).toFixed(3)}:d=0.15`);
+    }
+    // Peak-normalize SFX to -6 dBFS reference (works cleanly even on 0.25s percussive hits!) before user volume
+    if (normalizeAudio) {
+      const sStats = await measureAudioLevels(sFile, false);
+      if (sStats.maxDb !== null) {
+        const peakGainDb = clamp(-6.0 - sStats.maxDb, -24, 18);
+        sSteps.push(`volume=${peakGainDb.toFixed(2)}dB`);
+      }
+    }
+    sSteps.push(`volume=${vol.toFixed(3)}`, `adelay=${ms}|${ms}`);
+    filters.push(`[${sIdx}:a]${sSteps.join(",")}[sfx${i}]`);
     audioMixLabels.push(`[sfx${i}]`);
   }
 
+  // Transparent peak limiter on master bus (NO dynamic single-pass loudnorm AGC riding the mixed bus!)
+  const masterFinish = normalizeAudio ? ",alimiter=limit=0.92:attack=5:release=50:level=false" : "";
   if (audioMixLabels.length > 1) {
     filters.push(
-      `${audioMixLabels.join("")}amix=inputs=${audioMixLabels.length}:duration=first:dropout_transition=0:normalize=0,atrim=0:${totalDur.toFixed(4)},asetpts=PTS-STARTPTS${normalizeAudio ? ",loudnorm=I=-14:TP=-1.5:LRA=11" : ""}[aout]`,
+      `${audioMixLabels.join("")}amix=inputs=${audioMixLabels.length}:duration=first:dropout_transition=0:normalize=0,atrim=0:${totalDur.toFixed(4)},asetpts=PTS-STARTPTS${masterFinish}[aout]`,
     );
   } else {
     filters.push(
-      `[agame]atrim=0:${totalDur.toFixed(4)},asetpts=PTS-STARTPTS${normalizeAudio ? ",loudnorm=I=-14:TP=-1.5:LRA=11" : ""}[aout]`,
+      `[agame]atrim=0:${totalDur.toFixed(4)},asetpts=PTS-STARTPTS${normalizeAudio ? ",loudnorm=I=-15:TP=-2:LRA=11" : ""}[aout]`,
     );
   }
 

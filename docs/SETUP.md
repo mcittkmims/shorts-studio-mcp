@@ -1,6 +1,6 @@
 # Shorts Studio MCP — Credential Setup & Tool Guide
 
-Shorts Studio MCP provides **18 tools** (usable over MCP or via `node scripts/studio.mjs <tool> '<json>'`) covering narration/SFX generation, 9:16 vertical editing, uploading to YouTube Shorts and TikTok, and audience retention diagnostics.
+Shorts Studio MCP provides **20 tools** (usable over MCP or via `node scripts/studio.mjs <tool> '<json>'`) covering ElevenLabs narration, real human-recorded CC0 SFX libraries, 9:16 vertical editing, uploading to YouTube Shorts and TikTok, and audience retention diagnostics.
 
 ---
 
@@ -21,7 +21,7 @@ OAuth access/refresh tokens are **never** written inside the repository—they a
    ```bash
    node scripts/studio.mjs elevenlabs_voices '{"search":"narrative"}'
    ```
-4. Optionally set `ELEVENLABS_VOICE_ID=...` in `.env` as your default voice.
+4. Optionally set `ELEVENLABS_VOICE_ID=...` and `ELEVENLABS_MODEL_ID=eleven_v4` in `.env`.
 
 ### 2. YouTube Shorts & Analytics (Google Cloud OAuth)
 1. Open [Google Cloud Console](https://console.cloud.google.com/) and create or select a project.
@@ -31,7 +31,7 @@ OAuth access/refresh tokens are **never** written inside the repository—they a
 3. Under *Google Auth Platform / OAuth consent screen*, configure an **External** app in **Testing** mode and add your Google account under **Test users**.
 4. Under *Credentials → Create Credentials → OAuth client ID*, select **Desktop app**.
 5. Copy `YOUTUBE_CLIENT_ID` and `YOUTUBE_CLIENT_SECRET` into `.env`.
-6. Authenticate once (opens your browser):
+6. Authenticate once:
    ```bash
    node scripts/studio.mjs youtube_auth '{}'
    ```
@@ -48,7 +48,7 @@ OAuth access/refresh tokens are **never** written inside the repository—they a
    ```
    (Or set a custom localhost callback in `TIKTOK_REDIRECT_URI` inside `.env`.)
 4. Copy `TIKTOK_CLIENT_KEY` and `TIKTOK_CLIENT_SECRET` into `.env`.
-5. Authenticate once (opens your browser):
+5. Authenticate once:
    ```bash
    node scripts/studio.mjs tiktok_auth '{}'
    ```
@@ -57,6 +57,12 @@ OAuth access/refresh tokens are **never** written inside the repository—they a
 > **Draft Inbox vs. Direct Post:** Before TikTok completes app audit, `mode: "direct"` is restricted to `SELF_ONLY` (private). Using **`mode: "inbox"`** (the default in `tiktok_upload`) delivers your finished MP4 straight to your TikTok app inbox as a ready-to-publish draft immediately.
 >
 > **TikTok Retention Metrics:** TikTok's public Display API returns `view_count`, `like_count`, `comment_count`, and `share_count`. To evaluate TikTok Studio's watch-time and full-watch % alongside YouTube's retention curve, save those figures with `tiktok_log_retention` and review both via `studio_review`.
+
+### 4. Real CC0 Sound Effects (Optional Freesound Key)
+`sfx_search` and `sfx_download` work **out of the box with zero API key** via the Lots of Sounds CC0 Public Domain catalog (real human recordings sourced from Freesound CC0).
+If you want access to the full Freesound CC0 catalog (hundreds of thousands of recordings):
+1. Request a free API key at [Freesound API v2](https://freesound.org/apiv2/apply/).
+2. Add `FREESOUND_API_KEY=...` to `.env`.
 
 ---
 
@@ -69,9 +75,11 @@ OAuth access/refresh tokens are **never** written inside the repository—they a
 | `elevenlabs_voices` | Browse/filter ElevenLabs voices |
 | `elevenlabs_usage` | Check remaining ElevenLabs character quota |
 | `elevenlabs_generate` | Generate narration MP3 + exact word-level `.alignment.json` via `/with-timestamps` |
-| `elevenlabs_sfx` | Generate custom SFX (whoosh, impact, war horn, etc.) via `/sound-generation` |
+| `elevenlabs_sfx` | Generate AI SFX via ElevenLabs `/sound-generation` (optional fallback) |
+| `sfx_search` | Search real human-recorded CC0 sound effects & music beds (Lots of Sounds zero-key API, Freesound API v2, or local `out/sfx_lib/`) |
+| `sfx_download` | Download a real CC0 sound effect into `out/sfx_lib/` for `video_edit` |
 | `video_probe` | Inspect media duration, resolution, fps, codecs, and file size via `ffprobe` |
-| `video_edit` | Full 9:16 edit pipeline: clips, speed ramps, Nearest-Neighbor pixel zoom, shake, auto-ducked music, SFX, `-14 LUFS` loudness normalization, karaoke captions, hooks, year badges, scoreboards, and stat cards |
+| `video_edit` | Full 9:16 edit pipeline: clips, speed ramps, Nearest-Neighbor pixel zoom, shake, time-invariant broadcast vocal leveling, peak-normalized SFX, sidechain-ducked music, transparent master limiter, and clean borderless captions/hooks/year badges/scoreboards |
 | `video_inspect_frames` | Extract QA frames + combined contact sheet PNG (returned inline over MCP) |
 | `youtube_auth` | Run Google OAuth 2.0 + PKCE login |
 | `youtube_upload_short` | Resumable upload to YouTube Shorts (`private` by default) |

@@ -13,6 +13,7 @@ import {
 } from "./config.js";
 import { editorTools } from "./editor.js";
 import { elevenLabsTools } from "./elevenlabs.js";
+import { sfxTools } from "./sfx.js";
 import { tiktokAnalytics, tiktokTools } from "./tiktok.js";
 import { youtubeAnalytics, youtubeTools } from "./youtube.js";
 
@@ -170,6 +171,7 @@ const metaStudioTools: StudioToolDef[] = [
 export const studioTools: StudioToolDef[] = [
   ...metaStudioTools,
   ...elevenLabsTools,
+  ...sfxTools,
   ...editorTools,
   ...youtubeTools,
   ...tiktokTools,

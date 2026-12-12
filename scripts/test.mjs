@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Unit, MCP stdio handshake, and end-to-end FFmpeg + studio-overlay render test for Shorts Studio MCP.
 import assert from "node:assert/strict";
-import { execFileSync, spawn } from "node:child_process";
+import { execFileSync, spawn, spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -122,20 +122,23 @@ try {
   child.kill();
   console.log(`PASS: MCP server registered all ${studioToolInfos.length} tools + shorts-studio://setup resource`);
 
-  // 6. End-to-end 1080x1920 edit + native overlay render + frame inspection
+  // 6. End-to-end 1080x1920 edit + native overlay render + per-track loudness stability + frame inspection
   const clip1 = path.join(tmpDir, "clip1.mp4");
   const voFile = path.join(tmpDir, "vo.mp3");
   const alignFile = path.join(tmpDir, "vo.alignment.json");
   const musicFile = path.join(tmpDir, "music.mp3");
+  const sfxFile = path.join(tmpDir, "sfx_hit.mp3");
 
   execFileSync(FFMPEG, [
     "-v", "error", "-y",
-    "-f", "lavfi", "-i", "testsrc2=size=270x480:rate=30:duration=3.2",
-    "-f", "lavfi", "-i", "sine=frequency=220:duration=3.2",
+    "-f", "lavfi", "-i", "testsrc2=size=270x480:rate=30:duration=4.2",
+    "-f", "lavfi", "-i", "sine=frequency=220:duration=4.2",
     "-c:v", "libx264", "-pix_fmt", "yuv420p", "-c:a", "aac", clip1,
   ]);
-  execFileSync(FFMPEG, ["-v", "error", "-y", "-f", "lavfi", "-i", "sine=frequency=440:duration=3.0", "-c:a", "libmp3lame", voFile]);
+  execFileSync(FFMPEG, ["-v", "error", "-y", "-f", "lavfi", "-i", "sine=frequency=440:duration=4.0,volume=-18dB", "-c:a", "libmp3lame", voFile]);
   execFileSync(FFMPEG, ["-v", "error", "-y", "-f", "lavfi", "-i", "sine=frequency=110:duration=2.0", "-c:a", "libmp3lame", musicFile]);
+  // Loud 0.3s transient SFX spike mid-timeline to guarantee it NEVER causes post-SFX voice volume drop
+  execFileSync(FFMPEG, ["-v", "error", "-y", "-f", "lavfi", "-i", "sine=frequency=880:duration=0.3,volume=0dB", "-c:a", "libmp3lame", sfxFile]);
   fs.writeFileSync(
     alignFile,
     JSON.stringify({
@@ -143,7 +146,7 @@ try {
       words: [
         { word: "One", start: 0.2, end: 0.6 },
         { word: "genius", start: 0.65, end: 1.4 },
-        { word: "survived.", start: 1.45, end: 2.6 },
+        { word: "survived.", start: 1.45, end: 3.6 },
       ],
     }),
   );
@@ -153,14 +156,14 @@ try {
     width: 1080,
     height: 1920,
     fps: 30,
-    clips: [{ file: clip1, start: 0, end: 3.0, zoom: { from: 1.0, to: 1.25 }, shake: { at: 1.0, duration: 0.25, intensity: 10 } }],
+    clips: [{ file: clip1, start: 0, end: 4.0, volume: 0.0, zoom: { from: 1.0, to: 1.25 }, shake: { at: 1.5, duration: 0.25, intensity: 10 } }],
     voiceover: { file: voFile },
     music: { file: musicFile, volume: 0.16, duck: true },
+    sfx: [{ file: sfxFile, at: 1.5, volume: 0.7 }],
     overlays: {
-      hook: { text: "1 GENIUS VS 100 IDIOTS", start: 0, end: 2.0, bg_color: "#090D16CC" },
-      year_badges: [{ text: "YEAR 1000", start: 0, end: 3.0 }],
-      scoreboards: [{ left_label: "GENIUS", left_value: "1", right_label: "IDIOTS", right_value: "0", start: 0, end: 3.0 }],
-      cards: [{ title: "KING BOB", lines: ["AGE: 412", "KILLS: 93"], start: 2.0, end: 3.0 }],
+      hook: { text: "1 GENIUS VS 100 IDIOTS", start: 0, end: 2.0 },
+      year_badges: [{ text: "YEAR 1000", start: 0, end: 4.0 }],
+      scoreboards: [{ left_label: "GENIUS", left_value: "1", right_label: "IDIOTS", right_value: "0", start: 0, end: 4.0 }],
     },
   });
 
@@ -169,9 +172,28 @@ try {
   assert.equal(probed.height, 1920);
   assert.equal(probed.video_codec, "h264");
   assert.equal(probed.audio_codec, "aac");
+  // Verify audio RMS before SFX (0.2-1.2s) vs after SFX (2.2-3.5s) stays stable (<1.5 dB drift)
+  const getMeanDb = (ss, t) => {
+    const res = spawnSync(
+      FFMPEG,
+      ["-hide_banner", "-ss", String(ss), "-t", String(t), "-i", edited.file, "-af", "volumedetect", "-f", "null", "-"],
+      { encoding: "utf8" },
+    );
+    const m = (res.stderr ?? "").match(/mean_volume:\s*(-?\d+(?:\.\d+)?)\s*dB/);
+    assert.ok(m, `Expected mean_volume from volumedetect, got: ${res.stderr}`);
+    return Number(m[1]);
+  };
+  const preSfxDb = getMeanDb(0.2, 1.0);
+  const postSfxDb = getMeanDb(2.2, 1.3);
+  assert.ok(
+    Math.abs(postSfxDb - preSfxDb) < 1.5,
+    `Voice level drifted after loud SFX: pre=${preSfxDb} dB, post=${postSfxDb} dB`,
+  );
   const sheet = await inspectFrames({ file: edited.file, timestamps: [0.8, 2.4] });
   assert.ok(fs.existsSync(sheet.file));
-  console.log(`PASS: End-to-end 1080x1920 render & QA sheet (${probed.duration_sec}s, ${probed.size_mb} MB)`);
+  console.log(
+    `PASS: End-to-end 1080x1920 render, loudness stability (pre=${preSfxDb} dB, post=${postSfxDb} dB) & QA sheet (${probed.duration_sec}s, ${probed.size_mb} MB)`,
+  );
 } finally {
   fs.rmSync(tmpDir, { recursive: true, force: true });
 }
