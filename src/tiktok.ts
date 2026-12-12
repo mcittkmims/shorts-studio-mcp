@@ -129,7 +129,8 @@ export async function tiktokAuth(args: Record<string, unknown>) {
   const timeoutSec = Number(args.timeout_seconds ?? 180);
   const shouldOpen = args.open_browser !== false;
 
-  const pkce = createPkce();
+  // TikTok Desktop Login Kit requires lowercase HEX SHA-256 code_challenge (not base64url)
+  const pkce = createPkce("hex");
   const cb = await startLoopbackCallback(redirectHint, "/tiktok/callback", "TikTok");
 
   const authUrl = new URL("https://www.tiktok.com/v2/auth/authorize/");
@@ -141,6 +142,7 @@ export async function tiktokAuth(args: Record<string, unknown>) {
   authUrl.searchParams.set("code_challenge", pkce.challenge);
   authUrl.searchParams.set("code_challenge_method", "S256");
 
+  process.stderr.write(`AUTH_URL=${authUrl.toString()}\n`);
   if (shouldOpen) await openBrowser(authUrl.toString());
 
   let callbackRes;

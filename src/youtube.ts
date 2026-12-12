@@ -109,6 +109,7 @@ export async function youtubeAuth(args: Record<string, unknown>) {
   authUrl.searchParams.set("code_challenge", pkce.challenge);
   authUrl.searchParams.set("code_challenge_method", "S256");
 
+  process.stderr.write(`AUTH_URL=${authUrl.toString()}\n`);
   if (shouldOpen) await openBrowser(authUrl.toString());
 
   let callbackRes;
