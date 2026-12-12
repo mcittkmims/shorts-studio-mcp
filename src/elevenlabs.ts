@@ -157,7 +157,7 @@ export async function generateSpeech(args: Record<string, unknown>) {
     throw new Error("voice_id is required (pass voice_id or set ELEVENLABS_VOICE_ID in .env; call elevenlabs_voices to browse).");
   }
 
-  const modelId = String(args.model_id ?? getEnv("ELEVENLABS_MODEL_ID") ?? "eleven_multilingual_v2");
+  const modelId = String(args.model_id ?? getEnv("ELEVENLABS_MODEL_ID") ?? "eleven_v4");
   const outputFormat = String(args.output_format ?? "mp3_44100_128");
   const slug = safeSlug(args.name as string | undefined, "vo");
 
@@ -271,7 +271,7 @@ export const elevenLabsTools: StudioToolDef[] = [
         text: { type: "string", description: "Narration script text (80-115 words fits a tight 40s Short)." },
         voice_id: { type: "string", description: "ElevenLabs voice ID (defaults to ELEVENLABS_VOICE_ID)." },
         name: { type: "string", description: "Base filename without extension." },
-        model_id: { type: "string", description: "Model ID (default eleven_multilingual_v2)." },
+        model_id: { type: "string", description: "Model ID (default eleven_v4; alternatives: eleven_v4_turbo, eleven_v3, eleven_multilingual_v2)." },
         output_format: { type: "string", description: "Audio format (default mp3_44100_128)." },
         stability: { type: "number", description: "Voice stability 0.0 to 1.0." },
         similarity_boost: { type: "number", description: "Voice similarity boost 0.0 to 1.0." },

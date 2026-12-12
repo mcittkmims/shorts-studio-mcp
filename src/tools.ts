@@ -31,7 +31,7 @@ async function studioStatus() {
     elevenlabs: {
       api_key_configured: Boolean(getEnv("ELEVENLABS_API_KEY")),
       default_voice_id: getEnv("ELEVENLABS_VOICE_ID") ?? null,
-      default_model_id: getEnv("ELEVENLABS_MODEL_ID") ?? "eleven_multilingual_v2",
+      default_model_id: getEnv("ELEVENLABS_MODEL_ID") ?? "eleven_v4",
     },
     youtube: {
       client_configured: Boolean(getEnv("YOUTUBE_CLIENT_ID") && getEnv("YOUTUBE_CLIENT_SECRET")),
