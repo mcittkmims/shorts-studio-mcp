@@ -194,7 +194,7 @@ export async function tiktokAuth(args: Record<string, unknown>) {
 }
 
 export async function tiktokCreatorInfo() {
-  const res = await ttApiFetch("https://open.tiktokapis.com/v2/post/creator_info/query/", {
+  const res = await ttApiFetch("https://open.tiktokapis.com/v2/post/publish/creator_info/query/", {
     method: "POST",
     headers: { "Content-Type": "application/json; charset=UTF-8" },
     body: "{}",
