@@ -238,6 +238,12 @@ export async function tiktokUpload(args: Record<string, unknown>) {
       disable_stitch: Boolean(args.disable_stitch ?? false),
       is_aigc: Boolean(args.is_aigc ?? false),
     };
+    if (args.brand_content_toggle !== undefined) {
+      postInfo.brand_content_toggle = Boolean(args.brand_content_toggle);
+    }
+    if (args.brand_organic_toggle !== undefined) {
+      postInfo.brand_organic_toggle = Boolean(args.brand_organic_toggle);
+    }
     if (args.video_cover_timestamp_ms !== undefined) {
       postInfo.video_cover_timestamp_ms = Math.max(0, Math.round(Number(args.video_cover_timestamp_ms)));
     }
@@ -478,6 +484,8 @@ export const tiktokTools: StudioToolDef[] = [
         caption: { type: "string" },
         privacy_level: { type: "string", enum: ["SELF_ONLY", "MUTUAL_FOLLOW_FRIENDS", "FOLLOWER_OF_CREATOR", "PUBLIC_TO_EVERYONE"] },
         video_cover_timestamp_ms: { type: "integer", description: "Thumbnail cover frame timestamp in milliseconds (mode='direct' only)." },
+        brand_organic_toggle: { type: "boolean", description: "Commercial disclosure: promoting your own brand/business." },
+        brand_content_toggle: { type: "boolean", description: "Commercial disclosure: paid partnership / branded content." },
         is_aigc: { type: "boolean" },
         disable_comment: { type: "boolean" },
         disable_duet: { type: "boolean" },
