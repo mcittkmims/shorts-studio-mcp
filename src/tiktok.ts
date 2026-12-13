@@ -230,7 +230,7 @@ export async function tiktokUpload(args: Record<string, unknown>) {
   };
 
   if (mode === "direct") {
-    body.post_info = {
+    const postInfo: Record<string, unknown> = {
       title: caption.slice(0, 2200),
       privacy_level: privacy,
       disable_comment: Boolean(args.disable_comment ?? false),
@@ -238,6 +238,10 @@ export async function tiktokUpload(args: Record<string, unknown>) {
       disable_stitch: Boolean(args.disable_stitch ?? false),
       is_aigc: Boolean(args.is_aigc ?? false),
     };
+    if (args.video_cover_timestamp_ms !== undefined) {
+      postInfo.video_cover_timestamp_ms = Math.max(0, Math.round(Number(args.video_cover_timestamp_ms)));
+    }
+    body.post_info = postInfo;
   }
 
   const initRes = await ttApiFetch(endpoint, {
@@ -473,6 +477,7 @@ export const tiktokTools: StudioToolDef[] = [
         mode: { type: "string", enum: ["inbox", "direct"] },
         caption: { type: "string" },
         privacy_level: { type: "string", enum: ["SELF_ONLY", "MUTUAL_FOLLOW_FRIENDS", "FOLLOWER_OF_CREATOR", "PUBLIC_TO_EVERYONE"] },
+        video_cover_timestamp_ms: { type: "integer", description: "Thumbnail cover frame timestamp in milliseconds (mode='direct' only)." },
         is_aigc: { type: "boolean" },
         disable_comment: { type: "boolean" },
         disable_duet: { type: "boolean" },
