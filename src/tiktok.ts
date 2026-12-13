@@ -13,7 +13,7 @@ import {
 import { probeMedia } from "./editor.js";
 import { createPkce, openBrowser, startLoopbackCallback } from "./oauth.js";
 
-const DEFAULT_TIKTOK_SCOPES = ["user.info.basic", "video.upload", "video.publish", "video.list"];
+const DEFAULT_TIKTOK_SCOPES = ["user.info.basic", "user.info.stats", "video.upload", "video.publish", "video.list"];
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 function ttClientCreds() {

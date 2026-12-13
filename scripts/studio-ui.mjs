@@ -600,7 +600,21 @@ const server = http.createServer(async (req, res) => {
     }
     if (url.pathname === "/api/analytics" && req.method === "GET") {
       const data = await tiktokAnalytics({ max_count: 10 });
-      sendJson(res, 200, data);
+      let user = null;
+      try {
+        const tok = loadTokens().tiktok;
+        if (tok?.access_token) {
+          const uRes = await fetch(
+            "https://open.tiktokapis.com/v2/user/info/?fields=open_id,display_name,avatar_url,follower_count,following_count,likes_count,video_count",
+            { headers: { Authorization: `Bearer ${tok.access_token}` } },
+          );
+          if (uRes.ok) {
+            const uJson = await uRes.json();
+            user = uJson?.data?.user ?? null;
+          }
+        }
+      } catch { /* ignore if user.info.stats unavailable */ }
+      sendJson(res, 200, { ...data, user });
       return;
     }
     res.writeHead(404);
