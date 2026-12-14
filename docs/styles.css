@@ -36,7 +36,10 @@ pre {
   border: 1px solid var(--border);
   border-radius: 10px;
   padding: 14px 16px;
+  max-width: 100%;
   overflow-x: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
   font-size: 13px;
   color: #e2e8f0;
   line-height: 1.5;
@@ -212,13 +215,17 @@ p.sec-sub { margin: 0 0 24px; color: var(--muted); max-width: 680px; }
 /* Interactive 9:16 Safe-Zone & Caption Designer */
 .workbench {
   display: grid;
-  grid-template-columns: 1fr 310px;
+  grid-template-columns: minmax(0, 1fr) 310px;
   gap: 24px;
   align-items: start;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 16px;
   padding: 24px;
+  overflow: hidden;
+}
+.workbench > *, .grid-2 > *, .grid-3 > *, .hero > * {
+  min-width: 0;
 }
 .field { margin-bottom: 14px; }
 .field label {
