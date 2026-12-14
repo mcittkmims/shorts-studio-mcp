@@ -153,6 +153,9 @@ export type VideoHistoryEntry = {
   hook_text?: string;
   youtube_video_id?: string;
   youtube_url?: string;
+  youtube_comment_id?: string;
+  youtube_comment_url?: string;
+  youtube_comment_pinned?: boolean;
   tiktok_publish_id?: string;
   tiktok_video_id?: string;
   tiktok_mode?: string;

@@ -14,7 +14,7 @@ process.env.SHORTS_STUDIO_OUT = path.join(tmpDir, "out");
 const { findBinary } = await import(path.join(root, "dist", "config.js"));
 const { extractWordTimings } = await import(path.join(root, "dist", "elevenlabs.js"));
 const { buildCaptionChunks, editVideo, inspectFrames, probeMedia } = await import(path.join(root, "dist", "editor.js"));
-const { analyzeYouTubeRetention } = await import(path.join(root, "dist", "youtube.js"));
+const { analyzeYouTubeRetention, extractYouTubeVideoId, youtubePostComment } = await import(path.join(root, "dist", "youtube.js"));
 const { computeTikTokChunkPlan } = await import(path.join(root, "dist", "tiktok.js"));
 const { studioToolInfos } = await import(path.join(root, "dist", "tools.js"));
 const FFMPEG = findBinary("ffmpeg") ?? "ffmpeg";
@@ -70,6 +70,15 @@ try {
   assert.equal(badHook.verdict, "HOOK_FAILURE");
   console.log("PASS: YouTube Shorts retention diagnostics");
 
+  // 3b. YouTube video ID extractor & youtube_post_comment validation
+  assert.equal(extractYouTubeVideoId("9n-LBOU06Fk"), "9n-LBOU06Fk");
+  assert.equal(extractYouTubeVideoId("https://www.youtube.com/shorts/9n-LBOU06Fk?feature=share"), "9n-LBOU06Fk");
+  assert.equal(extractYouTubeVideoId("https://www.youtube.com/watch?v=isyH-uhC0C8&t=5s"), "isyH-uhC0C8");
+  assert.equal(extractYouTubeVideoId("https://youtu.be/9n-LBOU06Fk"), "9n-LBOU06Fk");
+  await assert.rejects(() => youtubePostComment({ video_id: "9n-LBOU06Fk", text: "   " }), /text is required/);
+  await assert.rejects(() => youtubePostComment({ text: "hello" }), /Either video_id .* or parent_id/);
+  console.log("PASS: YouTube video ID extraction & youtube_post_comment validation");
+
   // 4. TikTok chunk planner
   assert.equal(computeTikTokChunkPlan(3 * 1024 * 1024).total_chunk_count, 1);
   const big = computeTikTokChunkPlan(125 * 1024 * 1024);
@@ -115,6 +124,7 @@ try {
   assert.equal(init.result?.serverInfo?.name, "shorts-studio-mcp");
   const toolsRes = await rpc(2, "tools/list");
   assert.equal(toolsRes.result.tools.length, studioToolInfos.length);
+  assert.ok(toolsRes.result.tools.some((t) => t.name === "youtube_post_comment"));
   const resList = await rpc(3, "resources/list");
   assert.ok(resList.result.resources.some((r) => r.uri === "shorts-studio://setup"));
   const statusCall = await rpc(4, "tools/call", { name: "studio_status", arguments: {} });

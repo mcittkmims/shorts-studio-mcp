@@ -5,7 +5,7 @@
 **End-to-end 9:16 YouTube Shorts & TikTok production, uploading, and retention analytics over MCP & CLI.**
 
 [![Platform: macOS](https://img.shields.io/badge/macOS-CoreGraphics_%2B_FFmpeg-000000?logo=apple&logoColor=white)](#requirements)
-[![MCP Tools: 20](https://img.shields.io/badge/MCP_Tools-20-6366f1)](#tool-reference)
+[![MCP Tools: 21](https://img.shields.io/badge/MCP_Tools-21-6366f1)](#tool-reference)
 [![Stack](https://img.shields.io/badge/TypeScript_%C2%B7_Swift_%C2%B7_FFmpeg-334155)](#architecture)
 [![License: MIT](https://img.shields.io/badge/License-MIT-0ea5e9)](LICENSE)
 
@@ -24,7 +24,7 @@ Designed to pair seamlessly with capture MCP servers (such as [worldbox-mcp](htt
 | **ElevenLabs Audio** | `elevenlabs_voices`, `elevenlabs_usage`, `elevenlabs_generate`, `elevenlabs_sfx` | Browse voices, check quota, generate narration via `/with-timestamps` (returns MP3 + word-level `.alignment.json`), and optionally generate custom SFX |
 | **Real CC0 SFX Library** | `sfx_search`, `sfx_download` | Search and download real human-recorded CC0 Public Domain sound effects & music beds (Lots of Sounds zero-key API by default, Freesound API v2 when `FREESOUND_API_KEY` is set, or cached `out/sfx_lib/`) |
 | **9:16 Video Editing & QA** | `video_probe`, `video_edit`, `video_inspect_frames` | Multi-clip trim & concat, speed ramps, Nearest-Neighbor pixel-art zoom & smooth punch-ins, impact camera shake, broadcast per-track audio mastering (time-invariant vocal leveling, peak-normalized SFX, sidechain-ducked music, transparent master limiter), clean borderless CoreGraphics captions / hooks / year badges / scoreboards, and inline QA contact sheets |
-| **YouTube Shorts & Retention** | `youtube_auth`, `youtube_upload_short`, `youtube_list_videos`, `youtube_analytics` | Loopback OAuth 2.0 + PKCE with auto-refresh, resumable Short uploads (`private` default), channel video listings, and second-by-second `audienceWatchRatio` retention curve diagnostics (3s hook hold, engaged-view ratio, steepest drop-off second, rewatch spikes, verdict) |
+| **YouTube Shorts & Retention** | `youtube_auth`, `youtube_upload_short`, `youtube_post_comment`, `youtube_list_videos`, `youtube_analytics` | Loopback OAuth 2.0 + PKCE with auto-refresh, resumable Short uploads (`private` default), top-level comment & reply posting, channel video listings, and second-by-second `audienceWatchRatio` retention curve diagnostics (3s hook hold, engaged-view ratio, steepest drop-off second, rewatch spikes, verdict) |
 | **TikTok Posting & Stats** | `tiktok_auth`, `tiktok_creator_info`, `tiktok_upload`, `tiktok_analytics`, `tiktok_log_retention` | TikTok OAuth v2 + PKCE, chunked `FILE_UPLOAD` to **Draft Inbox** (works pre-audit) or **Direct Post**, Display API view/like/comment/share metrics, and TikTok Studio retention logging |
 | **Studio Control** | `studio_status`, `studio_review` | Verify binaries, keys, and OAuth tokens; review cross-platform YouTube Shorts + TikTok performance and retention verdicts side by side |
 

@@ -15,6 +15,7 @@ import { createPkce, openBrowser, startLoopbackCallback } from "./oauth.js";
 const YOUTUBE_SCOPES = [
   "https://www.googleapis.com/auth/youtube.upload",
   "https://www.googleapis.com/auth/youtube.readonly",
+  "https://www.googleapis.com/auth/youtube.force-ssl",
   "https://www.googleapis.com/auth/yt-analytics.readonly",
 ];
 
@@ -296,6 +297,141 @@ function parseIsoDuration(iso: string): number {
   const m = /^PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$/.exec(iso);
   if (!m) return 0;
   return Number(m[1] ?? 0) * 3600 + Number(m[2] ?? 0) * 60 + Number(m[3] ?? 0);
+}
+
+export function extractYouTubeVideoId(input: string): string {
+  const trimmed = input.trim();
+  if (!trimmed) return "";
+  if (/^[A-Za-z0-9_-]{11}$/.test(trimmed)) return trimmed;
+  try {
+    const u = new URL(trimmed);
+    const host = u.hostname.replace(/^www\./, "").toLowerCase();
+    if (host === "youtu.be") {
+      const id = u.pathname.replace(/^\/+/, "").split("/")[0] ?? "";
+      if (/^[A-Za-z0-9_-]{11}$/.test(id)) return id;
+    }
+    if (host.endsWith("youtube.com")) {
+      const v = u.searchParams.get("v");
+      if (v && /^[A-Za-z0-9_-]{11}$/.test(v)) return v;
+      const m = /^\/(?:shorts|embed|live)\/([A-Za-z0-9_-]{11})(?:\/|$)/.exec(u.pathname);
+      if (m) return m[1];
+    }
+  } catch {
+    // Not a URL; fall through and return trimmed value as-is for API validation.
+  }
+  return trimmed;
+}
+
+export async function youtubePostComment(args: Record<string, unknown>) {
+  const text = String(args.text ?? "").trim();
+  if (!text) throw new Error("text is required (cannot be empty)");
+  if (text.length > 10_000) throw new Error("text exceeds YouTube's 10,000-character comment limit");
+
+  const parentId = typeof args.parent_id === "string" ? args.parent_id.trim() : "";
+  const rawVideoId = typeof args.video_id === "string" ? args.video_id.trim() : "";
+  const videoId = rawVideoId ? extractYouTubeVideoId(rawVideoId) : "";
+
+  if (!parentId && !videoId) {
+    throw new Error("Either video_id (for a top-level comment) or parent_id (for a reply) is required");
+  }
+
+  const tok = await getValidYouTubeAccessToken();
+  const grantedScopes = (tok.scope ?? "").split(/\s+/).filter(Boolean);
+  const hasCommentScope =
+    grantedScopes.length === 0 ||
+    grantedScopes.includes("https://www.googleapis.com/auth/youtube.force-ssl") ||
+    grantedScopes.includes("https://www.googleapis.com/auth/youtube");
+  if (!hasCommentScope) {
+    throw new Error(
+      "YouTube OAuth token is missing the 'https://www.googleapis.com/auth/youtube.force-ssl' scope required to post comments. Re-run youtube_auth to grant comment permissions.",
+    );
+  }
+
+  if (parentId) {
+    const res = await ytApiFetch("https://www.googleapis.com/youtube/v3/comments?part=snippet", {
+      method: "POST",
+      headers: { "Content-Type": "application/json; charset=UTF-8" },
+      body: JSON.stringify({
+        snippet: {
+          parentId,
+          textOriginal: text,
+        },
+      }),
+    });
+    const snippet = (res.snippet as Record<string, unknown> | undefined) ?? {};
+    const commentId = String(res.id ?? "");
+    return {
+      posted: true,
+      kind: "reply" as const,
+      comment_id: commentId,
+      thread_id: parentId,
+      video_id: videoId || null,
+      parent_id: parentId,
+      author: snippet.authorDisplayName ? String(snippet.authorDisplayName) : null,
+      text: snippet.textOriginal ? String(snippet.textOriginal) : text,
+      published_at: snippet.publishedAt ? String(snippet.publishedAt) : null,
+      comment_url: videoId && commentId ? `https://www.youtube.com/watch?v=${videoId}&lc=${commentId}` : null,
+      pin_note: "YouTube Data API v3 does not provide a pin endpoint; pin comments in the YouTube UI once Advanced Features are unlocked.",
+    };
+  }
+
+  const res = await ytApiFetch("https://www.googleapis.com/youtube/v3/commentThreads?part=snippet", {
+    method: "POST",
+    headers: { "Content-Type": "application/json; charset=UTF-8" },
+    body: JSON.stringify({
+      snippet: {
+        videoId,
+        topLevelComment: {
+          snippet: {
+            textOriginal: text,
+          },
+        },
+      },
+    }),
+  });
+
+  const threadSnippet = (res.snippet as Record<string, unknown> | undefined) ?? {};
+  const topLevel = (threadSnippet.topLevelComment as Record<string, unknown> | undefined) ?? {};
+  const commentSnippet = (topLevel.snippet as Record<string, unknown> | undefined) ?? {};
+  const threadId = String(res.id ?? "");
+  const commentId = String(topLevel.id ?? threadId);
+  const commentUrl = commentId
+    ? `https://www.youtube.com/watch?v=${videoId}&lc=${commentId}`
+    : `https://www.youtube.com/shorts/${videoId}`;
+  const pinRequested = Boolean(args.pin ?? false);
+
+  upsertHistory(
+    { youtube_video_id: videoId },
+    {
+      youtube_video_id: videoId,
+      youtube_url: `https://www.youtube.com/shorts/${videoId}`,
+      youtube_comment_id: commentId || undefined,
+      youtube_comment_url: commentUrl,
+      youtube_comment_pinned: false,
+    },
+  );
+
+  return {
+    posted: true,
+    kind: "top_level" as const,
+    comment_id: commentId,
+    thread_id: threadId,
+    video_id: videoId,
+    parent_id: null,
+    author: commentSnippet.authorDisplayName ? String(commentSnippet.authorDisplayName) : null,
+    text: commentSnippet.textOriginal ? String(commentSnippet.textOriginal) : text,
+    published_at: commentSnippet.publishedAt ? String(commentSnippet.publishedAt) : null,
+    comment_url: commentUrl,
+    pin_requested: pinRequested,
+    pin_status: pinRequested ? "browser_action_required" : "not_requested",
+    pin_action: pinRequested
+      ? {
+          url: commentUrl,
+          steps: "Open url in a signed-in YouTube browser session, click ⋮ on the highlighted comment -> Pin -> Pin (requires YouTube Advanced Features).",
+        }
+      : null,
+    pin_note: "YouTube Data API v3 does not expose a comment-pinning endpoint; when pin=true, follow pin_action in the browser once Advanced Features are unlocked.",
+  };
 }
 
 export async function youtubeListVideos(args: Record<string, unknown>) {
@@ -614,7 +750,7 @@ export async function youtubeAnalytics(args: Record<string, unknown>) {
 export const youtubeTools: StudioToolDef[] = [
   {
     name: "youtube_auth",
-    description: "Authenticate with Google OAuth 2.0 + PKCE for uploading YouTube Shorts and reading YouTube Analytics retention curves.",
+    description: "Authenticate with Google OAuth 2.0 + PKCE for uploading YouTube Shorts, posting comments, and reading YouTube Analytics retention curves.",
     inputSchema: {
       type: "object",
       properties: {
@@ -644,6 +780,21 @@ export const youtubeTools: StudioToolDef[] = [
       required: ["file", "title"],
     },
     handler: youtubeUploadShort,
+  },
+  {
+    name: "youtube_post_comment",
+    description: "Post a top-level comment on a YouTube video/Short (pass video_id + text) or reply to an existing comment (pass parent_id + text). Pass pin=true to return a direct pin_action permalink for browser pinning (YouTube Data API v3 has no pin endpoint). Requires youtube.force-ssl OAuth scope.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        video_id: { type: "string", description: "YouTube video ID or Shorts/watch URL (required for top-level comments)." },
+        parent_id: { type: "string", description: "Parent comment ID (pass instead of video_id to post a reply)." },
+        text: { type: "string", description: "Comment text (1–10,000 characters)." },
+        pin: { type: "boolean", description: "Request pinning follow-up metadata (returns pin_action.url for browser pinning once YouTube Advanced Features are unlocked)." },
+      },
+      required: ["text"],
+    },
+    handler: youtubePostComment,
   },
   {
     name: "youtube_list_videos",
