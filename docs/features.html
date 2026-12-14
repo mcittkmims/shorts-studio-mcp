@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>20 Studio Tools — Shorts Studio</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
+  <link rel="icon" type="image/png" sizes="64x64" href="favicon-64.png" />
+  <link rel="icon" type="image/png" sizes="1024x1024" href="icon-1024.png" />
+  <link rel="shortcut icon" href="favicon.ico" />
+  <link rel="apple-touch-icon" href="icon-1024.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <nav class="nav">
+    <div class="nav-inner">
+      <a class="brand" href="index.html">
+        <img src="icon-1024.png" alt="Shorts Studio App Icon" />
+        <span>Shorts Studio</span>
+      </a>
+      <div class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="index.html#studio-tool">Safe-Zone Designer</a>
+        <a href="features.html" class="active">20 Studio Tools</a>
+        <a href="download.html">Download &amp; Setup</a>
+        <a href="support.html">Support &amp; FAQ</a>
+        <a href="https://github.com/mcittkmims/shorts-studio-mcp" target="_blank" rel="noreferrer">GitHub</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="wrap">
+    <div class="badge">Complete Tool Explorer · MCP &amp; CLI</div>
+    <h1 style="margin:0 0 10px; color:#fff; font-size:2.2rem;">All 20 Shorts Studio Tools</h1>
+    <p class="sec-sub">Filter by domain to inspect every editing, audio, CC0 SFX, publishing, and retention analytics tool included in Shorts Studio.</p>
+
+    <div class="filter-bar" id="filterBar">
+      <button class="chip active" data-cat="all">All (20)</button>
+      <button class="chip" data-cat="video">9:16 Video &amp; QA (3)</button>
+      <button class="chip" data-cat="tiktok">TikTok API v2 (5)</button>
+      <button class="chip" data-cat="youtube">YouTube Shorts (4)</button>
+      <button class="chip" data-cat="sfx">Real CC0 SFX (2)</button>
+      <button class="chip" data-cat="voice">ElevenLabs Voice (4)</button>
+      <button class="chip" data-cat="studio">Studio Control (2)</button>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th style="width:210px;">Tool Name</th>
+          <th style="width:150px;">Domain</th>
+          <th>Capabilities</th>
+        </tr>
+      </thead>
+      <tbody id="toolRows"></tbody>
+    </table>
+
+    <h2 class="sec-title">TikTok Content Sharing UX Compliance</h2>
+    <p class="sec-sub">Shorts Studio's Desktop Publisher UI (<code>scripts/studio-ui.mjs</code>) implements every required creator protection prior to posting:</p>
+    <div class="grid-2">
+      <div class="card">
+        <h3>Live Creator Info &amp; Duration Enforcement</h3>
+        <p>Queries <code>/v2/post/publish/creator_info/query/</code> before publishing to show the signed-in creator nickname &amp; avatar and block videos exceeding <code>max_video_post_duration_sec</code>.</p>
+      </div>
+      <div class="card">
+        <h3>Explicit Privacy, Interaction &amp; Disclosure Controls</h3>
+        <p>Privacy starts blank with no default preselected, Comment/Duet/Stitch toggles start OFF by default (respecting account locks), commercial disclosures dynamically enforce Branded Content privacy restrictions, and TikTok's Music Usage Confirmation is shown above the Post button.</p>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <a class="brand" href="index.html">
+        <img src="icon-1024.png" alt="Shorts Studio App Icon" />
+        <span>Shorts Studio</span>
+      </a>
+      <div class="footer-links">
+        <a href="features.html">Tools</a>
+        <a href="download.html">Download</a>
+        <a href="support.html">Support</a>
+        <a href="terms.html">Terms of Service</a>
+        <a href="privacy.html">Privacy Policy</a>
+        <a href="https://github.com/mcittkmims/shorts-studio-mcp" target="_blank" rel="noreferrer">GitHub</a>
+      </div>
+      <div class="footer-copy">Open-source MIT software · Local-first macOS Desktop Studio</div>
+    </div>
+  </footer>
+
+  <script>
+    const TOOLS = [
+      ["video_probe", "video", "9:16 Video & QA", "Inspect clip duration, resolution, fps, video/audio codecs, and file size via FFprobe."],
+      ["video_edit", "video", "9:16 Video & QA", "Single-pass 1080x1920 60fps render: multi-clip trim & concat, speed ramps, Nearest-Neighbor pixel zoom, shake, time-invariant broadcast vocal leveling, peak-normalized SFX, sidechain-ducked music, and borderless CoreGraphics overlays."],
+      ["video_inspect_frames", "video", "9:16 Video & QA", "Extract timestamped QA frames and combine them into a visual contact sheet PNG."],
+      ["tiktok_auth", "tiktok", "TikTok API v2", "Run desktop OAuth 2.0 + PKCE (SHA-256 hex) Login Kit authentication with local loopback callback and auto-refresh."],
+      ["tiktok_creator_info", "tiktok", "TikTok API v2", "Query creator nickname, avatar, allowed privacy_level_options, interaction locks, and max_video_post_duration_sec."],
+      ["tiktok_upload", "tiktok", "TikTok API v2", "Chunked FILE_UPLOAD to TikTok Draft Inbox (video.upload) or Direct Post (video.publish) with editable caption, cover timestamp, privacy, interaction, and commercial disclosure flags."],
+      ["tiktok_analytics", "tiktok", "TikTok API v2", "Fetch published video views, likes, comments, shares, and engagement metrics via Display API (video.list + user.info.stats)."],
+      ["tiktok_log_retention", "tiktok", "TikTok API v2", "Save TikTok Studio watch-time and full-watch % into local studio history for cross-platform review."],
+      ["youtube_auth", "youtube", "YouTube Shorts", "Run Google OAuth 2.0 + PKCE login for YouTube Data API v3 and YouTube Analytics API."],
+      ["youtube_upload_short", "youtube", "YouTube Shorts", "Resumable vertical Short upload with title, description, tags, category, and safe privacy defaults."],
+      ["youtube_list_videos", "youtube", "YouTube Shorts", "List recent channel uploads with live views, likes, comments, privacy, and durations."],
+      ["youtube_analytics", "youtube", "YouTube Shorts", "Pull second-by-second audienceWatchRatio retention curves, 3s hook hold, rewatch spikes, and steepest drop-off diagnostics."],
+      ["sfx_search", "sfx", "Real CC0 SFX", "Search real human-recorded CC0 Public Domain sound effects and music beds via Lots of Sounds (zero key), Freesound API v2, or local cache."],
+      ["sfx_download", "sfx", "Real CC0 SFX", "Download CC0 sound effects into out/sfx_lib/ ready for video_edit."],
+      ["elevenlabs_voices", "voice", "ElevenLabs Voice", "Browse and filter ElevenLabs voices for storytelling narration."],
+      ["elevenlabs_usage", "voice", "ElevenLabs Voice", "Check remaining ElevenLabs character quota and subscription tier."],
+      ["elevenlabs_generate", "voice", "ElevenLabs Voice", "Generate narration MP3 + exact word-level .alignment.json timestamps via /with-timestamps."],
+      ["elevenlabs_sfx", "voice", "ElevenLabs Voice", "Optional fallback custom sound generation via ElevenLabs /sound-generation."],
+      ["studio_status", "studio", "Studio Control", "Verify FFmpeg, FFprobe, compiled Swift overlay binary, API keys, and OAuth token health."],
+      ["studio_review", "studio", "Studio Control", "Compare YouTube Shorts and TikTok performance and retention verdicts side by side."]
+    ];
+
+    function draw(cat) {
+      const filtered = cat === "all" ? TOOLS : TOOLS.filter((t) => t[1] === cat);
+      document.getElementById("toolRows").innerHTML = filtered.map((t) =>
+        `<tr><td><code>${t[0]}</code></td><td>${t[2]}</td><td>${t[3]}</td></tr>`
+      ).join("");
+    }
+    document.querySelectorAll("#filterBar .chip").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#filterBar .chip").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        draw(btn.dataset.cat);
+      });
+    });
+    draw("all");
+  </script>
+</body>
+</html>

@@ -51,6 +51,7 @@ const HTML = `<!DOCTYPE html>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Shorts Studio — Desktop Publisher</title>
+  <link rel="icon" type="image/png" href="/icon.png" />
   <style>
     :root { color-scheme: dark; }
     * { box-sizing: border-box; }
@@ -521,9 +522,9 @@ const HTML = `<!DOCTYPE html>
       }
     });
 
-    // Pre-fill editable caption example
-    $("captionInput").value = "I gave 1 sheep max-intelligence DNA vs 100 humans in WorldBox. After 150 years I built ONE bridge... #worldbox #worldboxgameplay #worldboxexperiment #gaming #simulation #fyp";
-    $("charCount").textContent = String($("captionInput").value.length);
+    // Leave caption blank by default so creators enter their own title & hashtags
+    $("captionInput").value = "";
+    $("charCount").textContent = "0";
 
     loadCreator();
     loadVideos();

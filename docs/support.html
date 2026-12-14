@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Support &amp; FAQ — Shorts Studio</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
+  <link rel="icon" type="image/png" sizes="64x64" href="favicon-64.png" />
+  <link rel="icon" type="image/png" sizes="1024x1024" href="icon-1024.png" />
+  <link rel="shortcut icon" href="favicon.ico" />
+  <link rel="apple-touch-icon" href="icon-1024.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <nav class="nav">
+    <div class="nav-inner">
+      <a class="brand" href="index.html">
+        <img src="icon-1024.png" alt="Shorts Studio App Icon" />
+        <span>Shorts Studio</span>
+      </a>
+      <div class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="index.html#studio-tool">Safe-Zone Designer</a>
+        <a href="features.html">20 Studio Tools</a>
+        <a href="download.html">Download &amp; Setup</a>
+        <a href="support.html" class="active">Support &amp; FAQ</a>
+        <a href="https://github.com/mcittkmims/shorts-studio-mcp" target="_blank" rel="noreferrer">GitHub</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="wrap-narrow">
+    <div class="badge">Help Center &amp; Scope Transparency</div>
+    <h1 style="margin:0 0 10px; color:#fff; font-size:2.2rem;">Support, Permissions &amp; FAQ</h1>
+    <p class="sec-sub">Clear answers on how Shorts Studio uses official API permissions, stores tokens locally, and keeps creators in full control.</p>
+
+    <h2 class="sec-title" style="margin-top:28px;">TikTok API Scope Transparency</h2>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:170px;">Scope</th>
+          <th style="width:170px;">Product</th>
+          <th>How Shorts Studio Uses It</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>user.info.basic</code></td>
+          <td>Login Kit</td>
+          <td>Displays the connected creator's display name and avatar in the local Desktop Publisher header.</td>
+        </tr>
+        <tr>
+          <td><code>user.info.stats</code></td>
+          <td>Display API</td>
+          <td>Displays follower count, total likes, and video count inside the local Analytics tab.</td>
+        </tr>
+        <tr>
+          <td><code>video.list</code></td>
+          <td>Display API</td>
+          <td>Fetches views, likes, comments, and shares for the creator's published TikTok videos to track performance.</td>
+        </tr>
+        <tr>
+          <td><code>video.publish</code></td>
+          <td>Content Posting API</td>
+          <td>Publishes a rendered MP4 directly to the creator's TikTok profile only after explicit user review and confirmation in the Desktop UI.</td>
+        </tr>
+        <tr>
+          <td><code>video.upload</code></td>
+          <td>Content Posting API</td>
+          <td>Sends a rendered MP4 to the creator's TikTok Draft Inbox when Inbox mode is chosen.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2 class="sec-title">Frequently Asked Questions</h2>
+    <details open>
+      <summary>Does Shorts Studio ever post automatically without my approval?</summary>
+      <p>No. Publishing requires you to preview the rendered video, choose your privacy level explicitly (no preselected default), configure interaction &amp; disclosure toggles, accept TikTok's Music Usage Confirmation, and click Post.</p>
+    </details>
+    <details>
+      <summary>Where are my OAuth access and refresh tokens stored?</summary>
+      <p>Strictly on your local Mac inside <code>~/.config/shorts-studio/tokens.json</code> with owner-only file permissions (<code>chmod 600</code>). Shorts Studio operates no remote backend servers and never transmits your tokens to third parties.</p>
+    </details>
+    <details>
+      <summary>How do I revoke TikTok access or delete local data?</summary>
+      <p>Open TikTok → <em>Settings and privacy → Security → Manage app permissions</em> and remove <strong>Shorts Studio</strong>. Then delete <code>~/.config/shorts-studio/</code> on your computer to wipe all local tokens and analytics history.</p>
+    </details>
+    <details>
+      <summary>How can I report a bug or ask for help?</summary>
+      <p>Open an issue on the public repository at <a href="https://github.com/mcittkmims/shorts-studio-mcp/issues" target="_blank" rel="noreferrer">github.com/mcittkmims/shorts-studio-mcp/issues</a>.</p>
+    </details>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <a class="brand" href="index.html">
+        <img src="icon-1024.png" alt="Shorts Studio App Icon" />
+        <span>Shorts Studio</span>
+      </a>
+      <div class="footer-links">
+        <a href="features.html">Tools</a>
+        <a href="download.html">Download</a>
+        <a href="support.html">Support</a>
+        <a href="terms.html">Terms of Service</a>
+        <a href="privacy.html">Privacy Policy</a>
+        <a href="https://github.com/mcittkmims/shorts-studio-mcp" target="_blank" rel="noreferrer">GitHub</a>
+      </div>
+      <div class="footer-copy">Open-source MIT software · Local-first macOS Desktop Studio</div>
+    </div>
+  </footer>
+</body>
+</html>

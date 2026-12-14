@@ -4,40 +4,74 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Privacy Policy — Shorts Studio</title>
-  <style>
-    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #0b0f19; color: #e5e7eb; line-height: 1.7; }
-    .wrap { max-width: 780px; margin: 0 auto; padding: 48px 24px; }
-    h1, h2 { color: #fff; }
-    a { color: #38bdf8; }
-    .meta { color: #94a3b8; font-size: 0.92rem; margin-bottom: 28px; }
-  </style>
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
+  <link rel="icon" type="image/png" sizes="64x64" href="favicon-64.png" />
+  <link rel="icon" type="image/png" sizes="1024x1024" href="icon-1024.png" />
+  <link rel="shortcut icon" href="favicon.ico" />
+  <link rel="apple-touch-icon" href="icon-1024.png" />
+  <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <div class="wrap">
-    <h1>Privacy Policy — Shorts Studio</h1>
-    <div class="meta">Effective Date: December 13, 2026</div>
+  <nav class="nav">
+    <div class="nav-inner">
+      <a class="brand" href="index.html">
+        <img src="icon-1024.png" alt="Shorts Studio App Icon" />
+        <span>Shorts Studio</span>
+      </a>
+      <div class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="index.html#studio-tool">Safe-Zone Designer</a>
+        <a href="features.html">20 Studio Tools</a>
+        <a href="download.html">Download &amp; Setup</a>
+        <a href="support.html">Support &amp; FAQ</a>
+        <a href="https://github.com/mcittkmims/shorts-studio-mcp" target="_blank" rel="noreferrer">GitHub</a>
+      </div>
+    </div>
+  </nav>
 
-    <h2>1. Local-First Architecture (No Remote Data Collection)</h2>
-    <p>Shorts Studio runs entirely on your local macOS machine. The developers of Shorts Studio do not operate any backend servers, do not collect analytics or telemetry about you, and do not store, sell, or share your personal data or OAuth tokens with third parties.</p>
+  <main class="wrap-narrow">
+    <div class="badge">Privacy · Effective December 13, 2026</div>
+    <h1 style="margin:0 0 18px; color:#fff; font-size:2.1rem;">Privacy Policy — Shorts Studio</h1>
 
-    <h2>2. Data Accessed via TikTok APIs</h2>
-    <p>When you authorize your TikTok account inside Shorts Studio, the Application requests only the scopes you enable:</p>
-    <ul>
-      <li><strong>user.info.basic / user.info.stats:</strong> Used solely to display your TikTok display name, avatar, and account metrics inside your local Shorts Studio dashboard.</li>
-      <li><strong>video.upload / video.publish:</strong> Used solely to upload videos that you explicitly select and publish directly or send as a draft to your TikTok account.</li>
-      <li><strong>video.list:</strong> Used solely to fetch your published video metrics (views, likes, comments, shares) for your local creator analytics log.</li>
-    </ul>
+    <div class="card">
+      <h3>1. Local-First Architecture (No Remote Data Collection)</h3>
+      <p>Shorts Studio runs entirely on your local macOS machine. The developers of Shorts Studio do not operate any backend servers, do not collect analytics or telemetry about you, and do not store, sell, or share your personal data or OAuth tokens with third parties.</p>
 
-    <h2>3. Credential Storage & Security</h2>
-    <p>OAuth access and refresh tokens are saved exclusively on your own computer in <code>~/.config/shorts-studio/tokens.json</code> with owner-only filesystem permissions (<code>chmod 600</code>). Tokens are transmitted only to official TikTok and Google API endpoints over HTTPS.</p>
+      <h3 style="margin-top:20px;">2. Data Accessed via TikTok APIs</h3>
+      <p>When you authorize your TikTok account inside Shorts Studio, the Application requests only the scopes you enable:</p>
+      <ul style="color:#cbd5e1; padding-left:20px;">
+        <li><strong><code>user.info.basic</code> / <code>user.info.stats</code>:</strong> Used solely to display your TikTok display name, avatar, and account metrics inside your local Shorts Studio dashboard.</li>
+        <li><strong><code>video.upload</code> / <code>video.publish</code>:</strong> Used solely to upload videos that you explicitly select and publish directly or send as a draft to your TikTok account.</li>
+        <li><strong><code>video.list</code>:</strong> Used solely to fetch your published video metrics (views, likes, comments, shares) for your local creator analytics log.</li>
+      </ul>
 
-    <h2>4. Revoking Access & Deleting Data</h2>
-    <p>You can revoke Shorts Studio's access at any time from your TikTok account settings (<em>Settings and privacy &rarr; Security &rarr; Manage app permissions</em>) and permanently delete all locally stored tokens and history by removing <code>~/.config/shorts-studio/</code> from your computer.</p>
+      <h3 style="margin-top:20px;">3. Credential Storage &amp; Security</h3>
+      <p>OAuth access and refresh tokens are saved exclusively on your own computer in <code>~/.config/shorts-studio/tokens.json</code> with owner-only filesystem permissions (<code>chmod 600</code>). Tokens are transmitted only to official TikTok and Google API endpoints over HTTPS.</p>
 
-    <h2>5. Contact</h2>
-    <p>For privacy questions, open an issue at <a href="https://github.com/mcittkmims/shorts-studio-mcp/issues">github.com/mcittkmims/shorts-studio-mcp</a>.</p>
+      <h3 style="margin-top:20px;">4. Revoking Access &amp; Deleting Data</h3>
+      <p>You can revoke Shorts Studio's access at any time from your TikTok account settings (<em>Settings and privacy &rarr; Security &rarr; Manage app permissions</em>) and permanently delete all locally stored tokens and history by removing <code>~/.config/shorts-studio/</code> from your computer.</p>
 
-    <p style="margin-top:36px;"><a href="index.html">&larr; Back to Shorts Studio</a> &middot; <a href="terms.html">Terms of Service</a></p>
-  </div>
+      <h3 style="margin-top:20px;">5. Contact</h3>
+      <p>For privacy questions, open an issue at <a href="https://github.com/mcittkmims/shorts-studio-mcp/issues" target="_blank" rel="noreferrer">github.com/mcittkmims/shorts-studio-mcp/issues</a>.</p>
+    </div>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <a class="brand" href="index.html">
+        <img src="icon-1024.png" alt="Shorts Studio App Icon" />
+        <span>Shorts Studio</span>
+      </a>
+      <div class="footer-links">
+        <a href="features.html">Tools</a>
+        <a href="download.html">Download</a>
+        <a href="support.html">Support</a>
+        <a href="terms.html">Terms of Service</a>
+        <a href="privacy.html">Privacy Policy</a>
+        <a href="https://github.com/mcittkmims/shorts-studio-mcp" target="_blank" rel="noreferrer">GitHub</a>
+      </div>
+      <div class="footer-copy">Open-source MIT software · Local-first macOS Desktop Studio</div>
+    </div>
+  </footer>
 </body>
 </html>

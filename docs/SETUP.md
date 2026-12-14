@@ -1,6 +1,6 @@
 # Shorts Studio MCP — Credential Setup & Tool Guide
 
-Shorts Studio MCP provides **20 tools** (usable over MCP or via `node scripts/studio.mjs <tool> '<json>'`) covering ElevenLabs narration, real human-recorded CC0 SFX libraries, 9:16 vertical editing, uploading to YouTube Shorts and TikTok, and audience retention diagnostics.
+Shorts Studio MCP provides **21 tools** (usable over MCP or via `node scripts/studio.mjs <tool> '<json>'`) covering ElevenLabs narration, real human-recorded CC0 SFX libraries, 9:16 vertical editing, uploading to YouTube Shorts and TikTok, posting YouTube comments, and audience retention diagnostics.
 
 ---
 
@@ -81,8 +81,9 @@ If you want access to the full Freesound CC0 catalog (hundreds of thousands of r
 | `video_probe` | Inspect media duration, resolution, fps, codecs, and file size via `ffprobe` |
 | `video_edit` | Full 9:16 edit pipeline: clips, speed ramps, Nearest-Neighbor pixel zoom, shake, time-invariant broadcast vocal leveling, peak-normalized SFX, sidechain-ducked music, transparent master limiter, and clean borderless captions/hooks/year badges/scoreboards |
 | `video_inspect_frames` | Extract QA frames + combined contact sheet PNG (returned inline over MCP) |
-| `youtube_auth` | Run Google OAuth 2.0 + PKCE login |
+| `youtube_auth` | Run Google OAuth 2.0 + PKCE login (upload, comments, read, and analytics scopes) |
 | `youtube_upload_short` | Resumable upload to YouTube Shorts (`private` by default) |
+| `youtube_post_comment` | Post a top-level comment (`video_id` + `text`, optional `pin: true` for browser-pin follow-up) or reply (`parent_id` + `text`) |
 | `youtube_list_videos` | List recent channel uploads with live stats |
 | `youtube_analytics` | Pull channel stats or single-video **second-by-second retention curve** + automated drop-off verdict |
 | `tiktok_auth` | Run TikTok OAuth v2 + PKCE login |

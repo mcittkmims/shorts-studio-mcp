@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Download &amp; Setup — Shorts Studio</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
+  <link rel="icon" type="image/png" sizes="64x64" href="favicon-64.png" />
+  <link rel="icon" type="image/png" sizes="1024x1024" href="icon-1024.png" />
+  <link rel="shortcut icon" href="favicon.ico" />
+  <link rel="apple-touch-icon" href="icon-1024.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <nav class="nav">
+    <div class="nav-inner">
+      <a class="brand" href="index.html">
+        <img src="icon-1024.png" alt="Shorts Studio App Icon" />
+        <span>Shorts Studio</span>
+      </a>
+      <div class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="index.html#studio-tool">Safe-Zone Designer</a>
+        <a href="features.html">20 Studio Tools</a>
+        <a href="download.html" class="active">Download &amp; Setup</a>
+        <a href="support.html">Support &amp; FAQ</a>
+        <a href="https://github.com/mcittkmims/shorts-studio-mcp" target="_blank" rel="noreferrer">GitHub</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="wrap-narrow">
+    <div class="badge">macOS Desktop Installation</div>
+    <h1 style="margin:0 0 10px; color:#fff; font-size:2.2rem;">Install &amp; Run Shorts Studio</h1>
+    <p class="sec-sub">Shorts Studio runs locally on macOS (Apple Silicon and Intel) with zero external server dependencies.</p>
+
+    <div class="card" style="margin-bottom:20px;">
+      <h3>System Requirements</h3>
+      <ul style="margin:8px 0 0; padding-left:20px; color:#cbd5e1;">
+        <li><strong>macOS 13+</strong> with Xcode Command Line Tools (<code>swiftc</code>)</li>
+        <li><strong>Node.js 20+</strong></li>
+        <li><strong>FFmpeg &amp; FFprobe</strong> (<code>brew install ffmpeg</code>)</li>
+      </ul>
+    </div>
+
+    <div class="card" style="margin-bottom:20px;">
+      <h3>1. Clone &amp; Build Locally</h3>
+      <pre><code>git clone https://github.com/mcittkmims/shorts-studio-mcp.git
+cd shorts-studio-mcp
+./scripts/build.sh
+npm test</code></pre>
+      <p style="margin-top:10px;">This installs dependencies, compiles the TypeScript MCP/CLI server, and builds the native Swift CoreGraphics overlay binary (<code>native/studio-overlay</code>).</p>
+    </div>
+
+    <div class="card" style="margin-bottom:20px;">
+      <h3>2. Configure API Credentials</h3>
+      <pre><code>cp .env.example .env</code></pre>
+      <p style="margin-top:10px;">Add your TikTok, YouTube, and optional ElevenLabs / Freesound credentials in <code>.env</code> (gitignored). OAuth tokens are stored exclusively on your local machine at <code>~/.config/shorts-studio/tokens.json</code> (<code>chmod 600</code>).</p>
+    </div>
+
+    <div class="card" style="margin-bottom:20px;">
+      <h3>3. Launch the Desktop Publisher UI</h3>
+      <pre><code>node scripts/studio-ui.mjs
+# Open http://127.0.0.1:47893 in your browser</code></pre>
+      <p style="margin-top:10px;">Connect your TikTok account via Login Kit, preview rendered vertical MP4s, edit captions &amp; cover frame timestamps, choose privacy/interaction/disclosure settings, publish directly or to Draft Inbox, and monitor live Display API analytics.</p>
+    </div>
+
+    <div class="card">
+      <h3>4. Optional: Connect Any MCP Client</h3>
+      <pre><code>{
+  "mcpServers": {
+    "shorts-studio": {
+      "command": "node",
+      "args": ["/absolute/path/to/shorts-studio-mcp/dist/index.js"]
+    }
+  }
+}</code></pre>
+      <div class="btn-row" style="margin-top:16px;">
+        <a class="btn btn-primary" href="https://github.com/mcittkmims/shorts-studio-mcp" target="_blank" rel="noreferrer">View Source on GitHub</a>
+        <a class="btn btn-secondary" href="features.html">Browse All 20 Tools</a>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <a class="brand" href="index.html">
+        <img src="icon-1024.png" alt="Shorts Studio App Icon" />
+        <span>Shorts Studio</span>
+      </a>
+      <div class="footer-links">
+        <a href="features.html">Tools</a>
+        <a href="download.html">Download</a>
+        <a href="support.html">Support</a>
+        <a href="terms.html">Terms of Service</a>
+        <a href="privacy.html">Privacy Policy</a>
+        <a href="https://github.com/mcittkmims/shorts-studio-mcp" target="_blank" rel="noreferrer">GitHub</a>
+      </div>
+      <div class="footer-copy">Open-source MIT software · Local-first macOS Desktop Studio</div>
+    </div>
+  </footer>
+</body>
+</html>
